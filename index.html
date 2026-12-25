@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fbe9ec" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#35101b" media="(prefers-color-scheme: dark)">
+<title>Gift ledger</title>
+<meta name="robots" content="noindex">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-180.png"><link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Gift ledger">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f1f3,#12070b);--card:light-dark(#fff,#34202a);--ink:light-dark(#1d0a10,#fff5f6);--mute:light-dark(#6f5a61,#bfa3ab);--sep:light-dark(rgba(90,40,55,.16),rgba(255,200,212,.15));--fill:light-dark(rgba(120,60,78,.1),rgba(255,190,205,.12));--tint:light-dark(#c8193c,#ff8ea1);--red:#c8193c;--green:light-dark(#1f9d49,#30d158);
+--canvas:radial-gradient(120% 75% at 50% 0%,light-dark(#ffdfe5,#4a1424) 0%,var(--bg) 70%);--glass:light-dark(rgba(255,255,255,.76),rgba(70,38,50,.62));--rim:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.16));--drop:light-dark(rgba(90,20,40,.24),rgba(0,0,0,.55));--bar:light-dark(rgba(255,250,251,.74),rgba(48,24,33,.72));--on:light-dark(#fff,#6d4654);--ease:cubic-bezier(.32,.72,0,1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overscroll-behavior:none}
+body{background:var(--canvas) var(--bg);color:var(--ink);font:17px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;letter-spacing:-.01em;overflow:hidden;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+h1,h2{margin:0;font-weight:700;line-height:1.1;letter-spacing:-.025em}
+button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;transition:transform .16s var(--ease)}button:active{transform:scale(.96)}
+:focus-visible{outline:3px solid var(--tint);outline-offset:2px}[hidden]{display:none!important}
+.glass,.lst,.pill{background-color:var(--glass);box-shadow:inset 0 1px 0 var(--rim),inset 0 0 0 1px var(--sep),0 14px 28px -18px var(--drop)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{height:100%;overflow-y:auto;overflow-x:clip;overscroll-behavior:none;padding:calc(14px + env(safe-area-inset-top,0px)) 0 calc(112px + env(safe-area-inset-bottom,0px))}
+.w{max-width:720px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
+h1{font-size:34px;margin:0 4px 14px}
+#owed{position:relative;display:block;width:100%;text-align:left;overflow:hidden;color:#fff;border-radius:28px;padding:20px 20px 18px;background:linear-gradient(155deg,#ef4a66 0%,#c8193c 48%,#960f2c 100%);box-shadow:inset 0 1.500px 0 rgba(255,255,255,.5),inset 0 0 0 1px rgba(255,255,255,.14),inset 0 -14px 26px -14px rgba(70,0,20,.55),0 24px 38px -22px rgba(150,15,44,.85)}
+#owed>svg{position:absolute;overflow:visible;right:-26px;top:0;height:100%;width:190px}
+#owed::after{content:"";position:absolute;inset:0 0 auto;height:46%;background:linear-gradient(rgba(255,255,255,.2),rgba(255,255,255,0));pointer-events:none}
+#on{display:block;font-size:62px;line-height:1;font-weight:700;letter-spacing:-.04em;font-variant-numeric:tabular-nums;text-shadow:0 2px 6px rgba(80,0,20,.35)}
+#ot{display:block;font-weight:600;max-width:150px;line-height:1.2;margin:4px 0 16px}
+.pb{display:block;position:relative;height:12px;border-radius:6px;background:rgba(80,0,20,.42);box-shadow:inset 0 1px 3px rgba(60,0,15,.6);overflow:hidden}
+.pb i{display:block;height:100%;border-radius:6px;background:linear-gradient(#fff,#ffc9d3);transition:width .4s var(--ease)}
+#pt{display:block;position:relative;font-size:14px;font-weight:600;margin-top:7px;text-shadow:0 1px 3px rgba(80,0,20,.6)}
+</style>
+<main id="main"><div class="w"><h1>Gift ledger</h1>
+<button id="owed" type="button"><svg viewBox="0 0 190 150" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff0f3"/><stop offset="1" stop-color="#ff9db0"/></linearGradient><linearGradient id="gb" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffd9e0"/><stop offset="1" stop-color="#e8718a"/></linearGradient><filter id="sh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#5c0016" flood-opacity=".45"/></filter></defs>
+<path d="M88-60h28v270H88z" fill="#ffb9c6"/><path d="M110-60h6v270h-6z" fill="#f093a6"/>
+
+<g filter="url(#sh)"><path d="M98 80 62 138l16-3 8 13 20-60z" fill="url(#ga)"/><path d="M106 80l38 56-16-1-7 14-23-61z" fill="#f093a6"/>
+<path d="M100 78C78 34 34 26 30 52s34 38 70 26z" fill="url(#ga)"/><path d="M100 78C82 54 54 44 48 56s22 24 52 22z" fill="#d9647c"/>
+<path d="M104 78c22-44 66-52 70-26s-34 38-70 26z" fill="url(#ga)"/><path d="M104 78c18-24 46-34 52-22s-22 24-52 22z" fill="#d9647c"/>
+<rect x="89" y="64" width="26" height="27" rx="9" fill="#ffe4e9"/><path d="M107 65q8 2 8 9v8q0 8-8 9 4-13 0-26z" fill="#f093a6"/>
+</g></svg><b id="on">0</b><span id="ot">thank-you notes to write</span><span class="pb"><i id="pb" style="width:0"></i></span><span id="pt">Opening your ledger</span></button></div>
+<style>
+.evs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}.evs::-webkit-scrollbar{display:none}
+#evs{max-width:720px;margin:12px auto 0;padding:10px 12px 8px}
+.ev{flex:none;width:80px;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:13px;font-weight:500;line-height:1.15;padding:4px 0;border-radius:18px;color:var(--mute)}
+.ev i,.orb{position:relative;display:grid;place-items:center;border-radius:50%;color:#fff;background:radial-gradient(circle at 34% 22%,color-mix(in srgb,var(--c) 55%,#fff),var(--c) 64%,color-mix(in srgb,var(--c) 82%,#000));box-shadow:inset 0 1.500px 1px rgba(255,255,255,.6),inset 0 -5px 9px -4px rgba(0,0,0,.35),0 9px 14px -8px color-mix(in srgb,var(--c) 75%,#000)}
+.ev i{width:58px;height:58px}.ev i svg{width:29px;height:29px}
+.ev[aria-pressed=true]{color:var(--ink);font-weight:700}.ev[aria-pressed=true] i{outline:3px solid var(--c);outline-offset:3px}
+.ev em{position:absolute;top:-5px;right:-5px;min-width:23px;height:23px;padding:0 6px;border-radius:12px;background:#fff;color:#b11435;font:700 13px/23px -apple-system,Inter,sans-serif;text-align:center;box-shadow:0 2px 5px rgba(0,0,0,.35)}
+.pills{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr);gap:8px;margin-top:10px}
+select,input,textarea{-webkit-appearance:none;appearance:none;width:100%;min-height:48px;border:0;border-radius:16px;font-size:17px;padding:11px 14px;background:var(--fill);box-shadow:inset 0 1px 3px color-mix(in srgb,var(--drop) 45%,transparent),inset 0 0 0 1px var(--sep);display:block}
+input:focus,textarea:focus{outline:none;box-shadow:inset 0 0 0 1.500px var(--tint),0 0 0 4px color-mix(in srgb,var(--tint) 18%,transparent)}
+select{padding-right:28px;text-overflow:ellipsis;background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(-45deg,transparent 50%,var(--mute) 50%);background-size:5px 5px;background-position:right 15px center,right 10px center;background-repeat:no-repeat}
+select option{background:var(--bg);color:var(--ink)}
+.pill{border-radius:24px;font-size:16px;padding-left:13px;padding-right:22px;font-weight:500;background-color:var(--glass)}
+.pill.set{color:var(--tint);font-weight:700;box-shadow:inset 0 1px 0 var(--rim),inset 0 0 0 1.500px var(--tint)}
+.sum{display:flex;justify-content:space-between;align-items:center;min-height:44px;color:var(--mute);font-size:15px;padding:0 4px}
+.t{color:var(--tint);font-weight:600;min-height:44px;padding:0 4px}
+</style>
+<div class="evs" id="evs" role="group" aria-label="Event"></div>
+<div class="w"><div class="pills"><select class="pill" id="fp" aria-label="Person"><option value="">Everyone</option></select>
+<select class="pill" id="fs" aria-label="Which of us"><option value="">Sean + Dezi</option><option value="sean">Sean only</option><option value="dezi">Dezi only</option><option value="both">Joint gifts</option></select>
+<select class="pill" id="ft" aria-label="Thank-you status"><option value="">Any note</option><option value="open">Not thanked</option><option value="done">Thanked</option><option value="skip">Not needed</option></select></div>
+<div class="sum"><span id="count" aria-live="polite"></span><button class="t" id="clear" type="button" hidden>Clear filters</button></div>
+<style>
+section{margin-bottom:24px}
+.h{display:flex;align-items:center;gap:10px;margin:0 4px 10px}.h h2{flex:1;font-size:22px;overflow-wrap:anywhere}.h span{flex:none;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.orb{width:32px;height:32px;flex:none}.orb svg{width:18px;height:18px}
+.lst{border-radius:22px;overflow:hidden}
+.g{display:flex;position:relative}.g+.g::before{content:"";position:absolute;top:0;left:62px;right:0;border-top:1px solid var(--sep)}
+.k{flex:none;width:62px;display:grid;place-items:center}
+.k i{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--fill);box-shadow:inset 0 2px 4px color-mix(in srgb,var(--drop) 80%,transparent),inset 0 0 0 2px color-mix(in srgb,var(--tint) 65%,transparent)}
+.k svg{width:17px;height:17px;visibility:hidden}.done .k svg{visibility:visible}
+.done .k i{background:radial-gradient(circle at 34% 22%,#8df0a8,#23a94c 62%);box-shadow:inset 0 1.500px 1px rgba(255,255,255,.65),0 6px 10px -5px #1b8a3d}
+.skip .k i{box-shadow:inset 0 0 0 2px var(--sep)}
+.o{flex:1;display:flex;align-items:center;gap:12px;text-align:left;padding:13px 16px 13px 0}.o:active{transform:none;background:var(--fill)}
+.tx{flex:1}.tx>*{display:block;overflow-wrap:anywhere}.tx b{font-weight:600}.tx span{font-size:15px}.tx small{font-size:14px;color:var(--mute)}.tx .s{color:var(--tint);font-weight:600;margin-top:2px}.done .s{color:light-dark(#147a35,#5fe083)!important}.skip .s{color:var(--mute)!important}
+.ch{width:8px;height:14px;color:var(--mute);flex:none;opacity:.7}
+#empty{border-radius:26px;text-align:center;padding:30px 16px}#empty h2{font-size:22px}#empty p{margin:8px 0 0;color:var(--mute)}
+#warn{background:var(--red);color:#fff;border-radius:16px;padding:12px 16px;margin:0 0 14px;font-size:15px}
+.bk{display:flex;justify-content:center;gap:24px;margin-top:26px}.bk .t{font-size:15px}
+footer{border-radius:18px;padding:12px;text-align:center;font-size:14px;font-weight:500;margin-top:6px}
+</style>
+<div id="warn" role="alert" hidden></div><div id="list"></div>
+<div id="empty" class="glass" hidden><h2 id="eh"></h2><p id="ep"></p></div>
+<div class="bk"><button class="t" id="backup" type="button">Back up to file</button><button class="t" id="restore" type="button">Restore from file</button></div>
+<input type="file" id="file" accept=".json,application/json" hidden aria-label="Backup file">
+<footer class="glass">Sean Jarnagin</footer></div></main>
+<style>
+nav{position:fixed;z-index:2;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:max(12px,calc(env(safe-area-inset-bottom,0px) - 6px));max-width:560px;margin:auto;display:flex;gap:10px}
+#tabs{flex:1;display:grid;grid-template-columns:repeat(3,1fr);padding:4px;border-radius:32px}
+#tabs,#toast{background:var(--bar);-webkit-backdrop-filter:blur(22px) saturate(155%);backdrop-filter:blur(22px) saturate(155%);box-shadow:inset 0 1px 0 var(--rim),inset 0 0 0 1px var(--sep),0 14px 30px -12px var(--drop)}
+#tabs button{min-height:56px;border-radius:28px;font-size:13px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:var(--mute)}
+#tabs svg{width:24px;height:24px}
+#tabs [aria-pressed=true]{color:var(--tint);background:color-mix(in srgb,var(--tint) 15%,transparent);box-shadow:inset 0 1px 0 var(--rim)}
+#add{flex:none;width:64px;height:64px;border-radius:50%;color:#fff;display:grid;place-items:center;background:radial-gradient(circle at 34% 22%,#ff8a9d,#d61f43 58%,#a01030);box-shadow:inset 0 1.500px 1px rgba(255,255,255,.65),inset 0 -6px 10px -5px rgba(70,0,20,.6),0 16px 24px -10px rgba(170,15,50,.8)}#add svg{width:30px;height:30px}
+#toast{position:fixed;z-index:3;left:16px;right:16px;bottom:calc(92px + env(safe-area-inset-bottom,0px));max-width:420px;margin:auto;border-radius:24px;padding:3px 14px 3px 18px;display:flex;align-items:center;justify-content:space-between;min-height:50px;font-weight:500}
+</style>
+<nav aria-label="Direction"><div id="tabs">
+<button type="button" data-v=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16v3.500H4zM5.500 12.500V20h13v-7.500M12 9v11M12 9C9 9 7 7.800 7 6.200 7 4 11 3.500 12 9zM12 9c3 0 5-1.200 5-2.800C17 4 13 3.500 12 9z"/></svg>All</button>
+<button type="button" data-v="in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.500v11M7.500 10.500 12 15l4.500-4.500M4.500 15v3.500a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V15"/></svg>To us</button>
+<button type="button" data-v="out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7.500 8 12 3.500 16.500 8M4.500 15v3.500a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V15"/></svg>From us</button></div>
+<button id="add" type="button" aria-label="Add a gift"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></nav>
+<div id="toast" role="status" hidden><span id="tt"></span><button class="t" id="undo" type="button">Undo</button></div>
+<style>
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:560px;max-height:93dvh;border-radius:32px 32px 0 0;color:var(--ink);background:light-dark(rgba(252,243,245,.93),rgba(38,18,26,.92));-webkit-backdrop-filter:blur(26px) saturate(155%);backdrop-filter:blur(26px) saturate(155%);box-shadow:inset 0 1px 0 var(--rim),0 -20px 50px -20px rgba(0,0,0,.5);overscroll-behavior:contain;overflow-x:hidden}
+dialog[open]{animation:up .38s var(--ease)}@keyframes up{from{transform:translateY(60%);opacity:.3}}
+dialog::backdrop{background:rgba(30,5,12,.45)}
+form{padding:10px 18px calc(18px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.grab{width:38px;height:5px;border-radius:3px;background:var(--mute);opacity:.45;margin:0 auto -8px}
+.top{display:flex;justify-content:space-between;align-items:center}.top h2{font-size:24px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--fill);border-radius:16px;padding:3px;box-shadow:inset 0 1px 3px color-mix(in srgb,var(--drop) 45%,transparent),inset 0 0 0 1px var(--sep)}
+.seg button{min-height:42px;border-radius:13px;font-size:16px;font-weight:500}
+.seg [aria-pressed=true]{background:var(--on);font-weight:700;box-shadow:inset 0 1px 0 var(--rim),0 4px 10px -3px var(--drop)}
+label,.lab{display:block;font-size:15px;font-weight:600;color:var(--mute);margin:0 4px 6px}
+#xevs{margin:0 -18px;padding:8px 14px 6px}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:8px -18px 0;padding:0 18px}.chips:empty{display:none}
+.chips button{flex:none;min-height:44px;border-radius:22px;padding:0 16px;font-size:15px;font-weight:500;background:var(--glass);box-shadow:inset 0 1px 0 var(--rim),inset 0 0 0 1px var(--sep)}
+summary{color:var(--tint);font-weight:600;min-height:44px;display:flex;align-items:center;cursor:pointer;list-style:none;padding:0 4px}summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:8px;height:8px;border:solid;border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 0 0 10px}[open]>summary::after{transform:rotate(225deg);margin-top:4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 14px;align-items:end}
+textarea{resize:vertical;min-height:76px}
+#err{color:var(--tint);font-weight:600;margin:0 4px;font-size:15px}
+.act{display:grid;grid-template-columns:1fr 1fr;gap:10px}.act button{min-height:54px;border-radius:18px;font-weight:600}
+#more{background:var(--glass);box-shadow:inset 0 1px 0 var(--rim),inset 0 0 0 1px var(--sep),0 8px 18px -12px var(--drop)}
+#save{color:#fff;background:linear-gradient(180deg,#ec4562,#c8193c 55%,#b01434);box-shadow:inset 0 1.500px 0 rgba(255,255,255,.45),0 14px 22px -12px rgba(170,15,50,.85)}.act button:disabled{opacity:.5}
+@media(min-width:700px){dialog{margin:auto;border-radius:32px}}
+@media (prefers-reduced-transparency:reduce){#tabs,#toast,dialog{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--bg)}}
+</style>
+<dialog id="dlg" aria-labelledby="dt"><form id="form" novalidate autocomplete="off">
+<div class="grab" aria-hidden="true"></div>
+<div class="top"><h2 id="dt">Add a gift</h2><button class="t" type="button" id="cancel">Cancel</button></div>
+<div class="seg" id="xdir" role="group" aria-label="Direction"><button type="button" data-v="in">Given to us</button><button type="button" data-v="out">Given by us</button></div>
+<div><span class="lab" style="margin-bottom:0">Event</span><div class="evs" id="xevs" role="group" aria-label="Event"></div><div id="xow" hidden><input id="xother" maxlength="100" placeholder="Name the event" aria-label="Name the event"></div></div>
+<div><label for="xwho" id="wl">Who is it from?</label><input id="xwho" maxlength="200" autocapitalize="words" placeholder="Commas between names"><div class="chips" id="cw"></div></div>
+<div><label for="xwhat">What is it?</label><input id="xwhat" maxlength="200" autocapitalize="sentences"></div>
+<div><span class="lab" id="sl">Who received it?</span><div class="seg" id="xside" role="group" aria-labelledby="sl"><button type="button" data-v="sean">Sean</button><button type="button" data-v="dezi">Dezi</button><button type="button" data-v="both">Both of us</button></div></div>
+<details id="xmore"><summary>Date, thank-you and notes</summary><div class="two"><div><label for="xdate">Date</label><input type="date" id="xdate"></div><div><label for="xthanks" id="tl">Thank-you note sent?</label><select id="xthanks"><option value="open">Not yet</option><option value="done">Done</option><option value="skip">Not needed</option></select></div></div>
+<label for="xnote">Notes</label><textarea id="xnote" maxlength="2000"></textarea></details>
+<p id="err" role="alert" hidden></p>
+<div class="act"><button type="button" id="more">Save, add another</button><button type="submit" id="save">Save</button></div>
+<button class="t" type="button" id="del" hidden>Delete this gift</button>
+</form></dialog>
+<script>
+{
+const $=i=>document.getElementById(i), esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const p2=n=>String(n).padStart(2,'0'), today=()=>{const d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
+const key=s=>String(s||'').trim().replace(/\s+/g,' ').toLowerCase();
+const people=s=>String(s||'').split(/\s*(?:,|&|\band\b)\s*/i).map(x=>x.trim()).filter(Boolean);
+const day=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):''};
+const EV=[ // name, colour, repeats every year, icon
+['Christmas','#1d8a4e',1,'<path d="m12 3 5 6h-2.5l4 5H15l3.5 4.5h-13L9 14H5.500l4-5H7zM12 18.500V21"/>'],
+['Birthday','#f08019',1,'<path d="M4 20h16M5 20v-7.500h14V20M5 16c1.800 1.500 3 1.500 4.700 0 1.500 1.500 3.100 1.500 4.600 0 1.700 1.500 2.900 1.500 4.700 0M12 12.500V8.500M12 6V4"/>'],
+['Engagement party','#d93a76',0,'<path d="M5 4h6l-.5 5.500a2.500 2.500 0 0 1-5 0zM8 12v7M5.500 19.500h5M13.500 5.500l5.800 1.200-1.500 5.200a2.500 2.500 0 0 1-4.800-1zM15 13.500 13.700 19M11.800 18.700l4.600 1"/>'],
+['Wedding','#7f5bd0',0,'<circle cx="8.800" cy="14.500" r="5"/><circle cx="15.200" cy="14.500" r="5"/><path d="m7 6 1.800-2h0L10.600 6l-1.800 2z"/>'],
+['Bridal shower','#2b93cf',0,'<path d="M4 12a8 8 0 0 1 16 0zM12 4V2.500M12 12v6.500a2 2 0 0 1-4 0"/>'],
+['Anniversary','#cf2340',1,'<path d="M12 20C5 15.500 3.500 12 3.500 9a4.300 4.300 0 0 1 8.500-1.200A4.300 4.300 0 0 1 20.500 9c0 3-1.500 6.500-8.500 11z"/>'],
+['Housewarming','#a8703a',0,'<path d="m3.500 11.500 8.500-7.500 8.500 7.500M6 9.500V20h12V9.500M10 20v-5.500h4V20"/>']];
+const GIFT='<path d="M4 9h16v3.500H4zM5.500 12.500V20h13v-7.500M12 9v11M12 9C9 9 7 7.800 7 6.200 7 4 11 3.500 12 9zM12 9c3 0 5-1.200 5-2.800C17 4 13 3.500 12 9z"/>';
+const svg=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const evOf=n=>{const e=EV.find(e=>key(e[0])===key(n));return{c:e?.[1]||'#6b6f7b',yr:!!e?.[2],i:e?.[3]||GIFT}};
+const SIDE={sean:'Sean',dezi:'Dezi',both:'both of us'};
+const evName=(e,d)=>{let s=String(e||'').trim();const y=String(d||'').slice(0,4);if(y&&s.endsWith(' '+y))s=s.slice(0,-5).trim();return EV.find(x=>key(x[0])===key(s))?.[0]||s||'Other'};
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const clean=(g,id)=>({id:String(id||g.id||newId()),dir:g.dir==='out'?'out':'in',side:SIDE[g.side]?g.side:'both',who:String(g.who||''),what:String(g.what||''),event:evName(g.event,g.date),date:day(g.date)?g.date:'',thanks:['open','done','skip'].includes(g.thanks)?g.thanks:'open',thankedOn:day(g.thankedOn)?g.thankedOn:'',note:String(g.note||''),made:+g.made||0});
+let gifts=[],ready=false,store=null;
+const F={dir:'',event:'',person:'',side:'',thanks:''};
+try{const o=JSON.parse(localStorage.getItem('gift-filters')||'{}');for(const k in F)if(typeof o[k]==='string')F[k]=o[k]}catch{}
+let X={id:'',dir:'in',side:'both',event:''};
+
+const seg=(id,v)=>$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
+const uniq=a=>{const m=new Map;a.forEach(s=>{const k=key(s);if(k&&!m.has(k))m.set(k,String(s).trim())});return m};
+const recent=()=>[...gifts].sort((a,b)=>b.made-a.made);
+function status(g){return g.thanks==='skip'?'No note needed':g.thanks==='done'?(g.dir==='in'?'Note sent':'They thanked us')+(g.thankedOn?' '+day(g.thankedOn):''):g.dir==='in'?'Note to write':'No thank-you yet'}
+
+const allEv=()=>[...uniq([...EV.map(e=>e[0]),...recent().map(g=>g.event)]).entries()];
+const bub=(k,l,on,n)=>{const e=evOf(l);return `<button type="button" class="ev" data-e="${esc(k)}" aria-pressed="${on}" style="--c:${k?e.c:'#c8193c'}"><i>${svg(k?e.i:GIFT)}${n?`<em aria-label="${n} to write">${n}</em>`:''}</i><span>${esc(l)}</span></button>`};
+const owes=g=>g.dir==='in'&&g.thanks==='open';
+function draw(){
+  seg('tabs',F.dir);
+  const evs=allEv(),a=gifts.filter(g=>!F.dir||g.dir===F.dir);
+  if(ready&&F.event&&!evs.some(e=>e[0]===F.event))F.event='';
+  const sx=$('evs').scrollLeft;
+  $('evs').innerHTML=bub('','Everything',!F.event,0)+evs.map(([k,l])=>bub(k,l,F.event===k,gifts.filter(g=>key(g.event)===k&&owes(g)).length)).join('');$('evs').scrollLeft=sx;
+  const b=a.filter(g=>!F.event||key(g.event)===F.event);
+  const ps=new Map([...uniq(b.flatMap(g=>people(g.who)))].sort((x,y)=>x[1].localeCompare(y[1])));
+  if(ready&&!ps.has(F.person))F.person='';
+  $('fp').innerHTML='<option value="">Everyone</option>'+[...ps].map(([k,l])=>`<option value="${esc(k)}">${esc(l)}</option>`).join('');$('fp').value=F.person;
+  $('fs').value=F.side;$('ft').value=F.thanks;
+  for(const[i,k]of[['fp','person'],['fs','side'],['ft','thanks']])$(i).classList.toggle('set',!!F[k]);
+  const c=b.filter(g=>(!F.person||people(g.who).some(p=>key(p)===F.person))&&(!F.side||g.side===F.side)&&(!F.thanks||g.thanks===F.thanks));
+  if(ready)try{localStorage.setItem('gift-filters',JSON.stringify(F))}catch{}
+  const got=gifts.filter(g=>g.dir==='in'&&g.thanks!=='skip'),n=got.filter(owes).length,sent=got.length-n;
+  $('on').textContent=ready?n:'–';$('ot').textContent=n===1?'thank-you note to write':'thank-you notes to write';
+  $('pb').style.width=got.length?sent/got.length*100+'%':'0%';
+  $('pt').textContent=!ready?'Opening your ledger':got.length?`${sent} of ${got.length} sent`:'Nothing logged yet';
+  const on=Object.values(F).some(Boolean);$('clear').hidden=!on;
+  $('count').textContent=ready&&gifts.length?`${c.length} ${c.length===1?'gift':'gifts'}${on?` of ${gifts.length}`:''}`:'';
+  const gr=new Map;c.forEach(g=>{const e=evOf(g.event),h=g.event+(e.yr&&g.date?' '+g.date.slice(0,4):''),k=key(h);gr.has(k)||gr.set(k,{h,e,l:[]});gr.get(k).l.push(g)});
+  const last=o=>o.l.reduce((m,g)=>g.date>m?g.date:m,'');
+  $('list').innerHTML=[...gr.values()].sort((x,y)=>last(y).localeCompare(last(x))).map(({h,e,l})=>{
+    const need=l.filter(g=>g.thanks!=='skip'),d=need.filter(g=>g.thanks==='done').length;
+    l.sort((x,y)=>(x.thanks!=='open')-(y.thanks!=='open')||y.date.localeCompare(x.date)||y.made-x.made);
+    return `<section style="--c:${e.c}"><div class="h"><i class="orb">${svg(e.i)}</i><h2>${esc(h)}</h2><span>${need.length?`${d} of ${need.length} thanked`:''}</span></div><div class="lst">`+l.map(g=>`<div class="g ${g.thanks}"><button type="button" class="k" data-k="${esc(g.id)}" aria-pressed="${g.thanks==='done'}" aria-label="Thank-you done: ${esc(g.what||'gift')}, ${esc(g.who)}"><i><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"><path d="m3 8.500 3.400 3.400L13 4.600"/></svg></i></button><button type="button" class="o" data-o="${esc(g.id)}"><span class="tx"><b>${esc(g.what||'Gift not described')}</b><span>${g.dir==='in'?`From ${esc(g.who)} to ${SIDE[g.side]}`:`From ${SIDE[g.side]} to ${esc(g.who)}`}</span>${g.note?`<small>${esc(g.note)}</small>`:''}<small class="s">${status(g)}</small></span><svg class="ch" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m1 1 6 6-6 6"/></svg></button></div>`).join('')+'</div></section>'}).join('');
+  $('empty').hidden=!ready||c.length>0;
+  const en=evs.find(e=>e[0]===F.event)?.[1],only=en&&!gifts.some(g=>key(g.event)===F.event);
+  $('eh').textContent=!gifts.length||only?(en?`No ${en.toLowerCase()==='christmas'?'Christmas':en.toLowerCase()} gifts yet`:'No gifts yet'):'Nothing matches';
+  $('ep').textContent=!gifts.length||only?'Tap the plus button to add the first one.':'Loosen a filter to see more.';
+}
+const warn=t=>{$('warn').textContent=t||'';$('warn').hidden=!t;};
+const fail=e=>warn(e?.code==='quota_exceeded'?'Storage is full, so that change was not saved.':'That change was not saved. Check your connection and try again.');
+// One write at a time, in order
+let q=Promise.resolve();
+const write=fn=>{const r=q.then(fn);q=r.catch(()=>{});return r.then(()=>{warn('');return true},e=>{fail(e);return false})};
+const put=g=>write(()=>store.put(g)), drop=id=>write(()=>store.del(id));
+
+let tm;function toast(t,undo){clearTimeout(tm);$('tt').textContent=t;$('undo').hidden=!undo;$('undo').onclick=()=>{$('toast').hidden=true;undo()};$('toast').hidden=false;tm=setTimeout(()=>$('toast').hidden=true,undo?7000:3000)}
+
+function chips(){
+  const y=new Date().getFullYear();
+  const mk=(el,inp,list,multi)=>{const parts=$(inp).value.split(','),t=key(multi?parts.at(-1):$(inp).value);
+    $(el).innerHTML=list.filter(s=>key(s)!==t&&(!t||key(s).includes(t))).slice(0,8).map(s=>`<button type="button" data-s="${esc(s)}">${esc(s)}</button>`).join('')};
+  mk('cw','xwho',[...uniq(recent().map(g=>g.who)).values()],true);
+}
+function evTiles(){const l=[...allEv()];$('xevs').innerHTML=l.map(([k,n])=>bub(k,n,key(X.event)===k,0)).join('')+bub('+','Something else',X.event==='+',0);$('xow').hidden=X.event!=='+'}
+function labels(){seg('xdir',X.dir);seg('xside',X.side);const i=X.dir==='in';
+  $('sl').textContent=i?'Who received it?':'Who gave it?';$('wl').textContent=i?'Who is it from?':'Who is it for?';$('tl').textContent=i?'Thank-you note sent?':'Have they thanked us?'}
+const vals=()=>({who:$('xwho').value,what:$('xwhat').value,other:$('xother').value,date:$('xdate').value,thanks:$('xthanks').value,note:$('xnote').value});
+function open(g,isNew){
+  X={id:isNew?'':g.id,dir:g.dir,side:g.side,event:g.event||''};
+  for(const k of['who','what','other','date','thanks','note'])$('x'+k).value=g[k]??'';
+  $('dt').textContent=isNew?'Add a gift':'Edit gift';$('del').hidden=isNew;$('more').hidden=!isNew;$('err').hidden=true;
+  $('save').style.gridColumn=isNew?'':'1/-1';labels();evTiles();chips();$('xmore').open=!isNew;if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0;$('xevs').scrollLeft=0;const s=$('xevs').querySelector('[aria-pressed=true]');if(s)$('xevs').scrollLeft=s.offsetLeft-$('xevs').offsetLeft-110}
+function fresh(){const r=recent()[0];return{dir:F.dir||r?.dir||'in',side:F.side||r?.side||'both',who:'',what:'',event:allEv().find(e=>e[0]===F.event)?.[1]||r?.event||'',other:'',date:today(),thanks:'open',note:''}}
+let busy=false;
+async function save(again){
+  if(busy)return;const v=vals();
+  const ev=X.event==='+'?v.other.trim():X.event;delete v.other;
+  const e=!ev?[X.event==='+'?'xother':'xevs','Pick the event.']:!v.who.trim()?['xwho',X.dir==='in'?'Add who it came from.':'Add who it went to.']:!v.what.trim()?['xwhat','Add what the gift was.']:null;
+  if(e){$('err').textContent=e[1];$('err').hidden=false;(e[0]==='xevs'?$('xevs').firstChild:$(e[0])).focus();return}
+  if(!ready){$('err').textContent='Your saved gifts have not loaded yet. Give it a moment, then save.';$('err').hidden=false;return}
+  const old=gifts.find(g=>g.id===X.id);
+  for(const k in v)v[k]=v[k].trim();
+  const g=clean({...old,...v,event:ev,dir:X.dir,side:X.side,made:old?.made||Date.now(),thankedOn:v.thanks==='done'?(old?.thanks==='done'?old.thankedOn:today()):''},X.id||newId());
+  X.id=g.id;busy=true;$('save').disabled=$('more').disabled=true;
+  const ok=await put(g);busy=false;$('save').disabled=$('more').disabled=false;
+  if(!ok){if(!old)X.id='';$('err').textContent='Not saved. Check your connection and try again.';$('err').hidden=false;return}
+  if(again){open({...g,who:'',what:'',note:'',thanks:'open'},true);$('err').textContent='Saved. Ready for the next one.';$('err').hidden=false;$('xwho').focus()}
+  else{$('dlg').close();toast('Saved')}
+}
+
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){F.dir=b.dataset.v;draw()}};
+for(const[i,k]of[['fp','person'],['fs','side'],['ft','thanks']])$(i).onchange=e=>{F[k]=e.target.value;draw()};
+$('clear').onclick=()=>{for(const k in F)F[k]='';draw()};
+$('owed').onclick=()=>{for(const k in F)F[k]='';F.dir='in';F.thanks='open';draw()};
+$('list').onclick=e=>{const k=e.target.closest('[data-k]'),o=e.target.closest('[data-o]');
+  if(k){const g=gifts.find(g=>g.id===k.dataset.k);if(!g)return;const d=g.thanks!=='done';put({...g,thanks:d?'done':'open',thankedOn:d?today():''}).then(ok=>ok&&toast(d?'Thank-you checked off':'Marked as still open',()=>put(g)))}
+  else if(o){const g=gifts.find(g=>g.id===o.dataset.o);if(g)open(g,false)}};
+$('add').onclick=()=>open(fresh(),true);$('cancel').onclick=()=>$('dlg').close();
+for(const[i,k]of[['xdir','dir'],['xside','side']])$(i).onclick=e=>{const b=e.target.closest('button');if(b){X[k]=b.dataset.v;labels()}};
+$('xwho').oninput=chips;
+$('evs').onclick=e=>{const b=e.target.closest('[data-e]');if(b){F.event=b.dataset.e;draw()}};
+$('xevs').onclick=e=>{const b=e.target.closest('[data-e]');if(!b)return;const k=b.dataset.e,x=$('xevs').scrollLeft;X.event=k==='+'?'+':allEv().find(v=>v[0]===k)[1];evTiles();$('xevs').scrollLeft=x;$('err').hidden=true;if(k==='+')$('xother').focus()};
+$('cw').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=$('xwho').value.split(',').map(s=>s.trim());p[p.length-1]=b.dataset.s;$('xwho').value=p.filter(Boolean).join(', ');chips()};
+$('form').onsubmit=e=>{e.preventDefault();save(false)};$('more').onclick=()=>save(true);
+$('del').onclick=async()=>{const g=gifts.find(g=>g.id===X.id);if(!g||busy)return;$('dlg').close();if(await drop(g.id))toast('Gift deleted',()=>put(g))};
+
+$('backup').onclick=async()=>{
+  if(!ready)return;const name=`gift-ledger-${today()}.json`,data=JSON.stringify({app:'gift-ledger',version:1,gifts},null,1);
+  try{if(window.claude?.use){const d=await claude.use('downloads');if(!d)throw 0;await d.save({filename:name,data})}
+  else{const f=new File([data],name,{type:'application/json'});if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]})}catch(x){if(x.name!=='AbortError')throw x}return}
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}}
+  catch{toast('Backup was not saved')}};
+$('restore').onclick=()=>ready&&$('file').click();
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const o=JSON.parse(await f.text());if(o.app!=='gift-ledger'||!Array.isArray(o.gifts))throw 0;
+    let n=0;for(const r of o.gifts){const g=clean(r);if(!/^[\w-]{1,60}$/.test(g.id))g.id=newId();if(!await put(g))return;n++}toast(`Restored ${n} ${n===1?'gift':'gifts'}`)}
+  catch{toast('That is not a gift ledger backup')}};
+
+async function boot(){
+  draw();
+  if(!window.claude?.use){ // Hosted elsewhere: keep data on this device
+    const K='gift-ledger',sv=l=>{localStorage.setItem(K,JSON.stringify(l));gifts=l;draw()};
+    store={put:async g=>sv([...gifts.filter(x=>x.id!==g.id),g]),del:async id=>sv(gifts.filter(x=>x.id!==id))};
+    try{gifts=JSON.parse(localStorage.getItem(K)||'[]').map(g=>clean(g))}catch{warn('Saved gifts could not be read on this device.');return}
+    ready=true;draw();navigator.storage?.persist?.().catch(()=>{});navigator.serviceWorker?.register('sw.js').catch(()=>{});return}
+  const slow=setTimeout(()=>warn('Your saved gifts are slow to load. Still trying.'),10000);
+  const db=await claude.use('db');
+  if(!db){clearTimeout(slow);warn('Your saved gifts cannot be reached here. Sign in to Claude and open this page again.');return}
+  store={put:g=>{const{id,...d}=g;return db.doc('gifts/'+id).set(d)},del:id=>db.doc('gifts/'+id).delete()};
+  db.collection('gifts').onSnapshot(s=>{gifts=s.docs.map(d=>clean(d.data(),d.id));
+    if(!s.metadata.fromCache){clearTimeout(slow);if(!ready)warn('');ready=true}draw()},
+    ()=>{clearTimeout(slow);ready=false;warn('The connection to your saved gifts was lost. Close this page and open it again.')});
+}
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>$('dlg').open?{x:X,v:vals()}:{});
+const back=d=>{if(d?.x)open({...d.v,...d.x},!d.x.id)};
+if(hot?.ready)hot.ready(back);else back(hot?.data);
+boot();
+}
+</script>
+</body>
+</html>
